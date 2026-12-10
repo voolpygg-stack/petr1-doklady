@@ -8,6 +8,7 @@
   --paper: #f6efe2;
   --surface: #fffdf8;
   --surface-2: #f1e8d8;
+  --surface-hover: #fffaf0;
   --ink: #1f2734;
   --ink-soft: #3c4655;
   --muted: #5f6773;
@@ -34,6 +35,7 @@
   --paper: #0e131c;
   --surface: #161e2b;
   --surface-2: #1c2635;
+  --surface-hover: #1a2433;
   --ink: #e9e4d8;
   --ink-soft: #cfc9bc;
   --muted: #98a2b3;
@@ -71,6 +73,7 @@ body {
   line-height: 1.65;
   color: var(--ink);
   background:
+    radial-gradient(120% 90% at 50% 8%, transparent 55%, rgba(92, 62, 20, 0.07) 100%),
     radial-gradient(1100px 560px at 82% -8%, var(--gold-wash), transparent 62%),
     radial-gradient(900px 480px at -10% 0%, rgba(26, 43, 77, 0.07), transparent 58%),
     var(--paper);
@@ -78,11 +81,36 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Очень тихая «зернистость» бумаги: только фон, текст остаётся чистым. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
 [data-theme="dark"] body {
   background:
+    radial-gradient(120% 90% at 50% 8%, transparent 50%, rgba(0, 0, 0, 0.34) 100%),
     radial-gradient(1100px 560px at 82% -8%, rgba(217, 180, 108, 0.09), transparent 62%),
     radial-gradient(900px 480px at -10% 0%, rgba(88, 121, 178, 0.10), transparent 58%),
     var(--paper);
+}
+
+[data-theme="dark"] body::before {
+  opacity: 0.09;
+  mix-blend-mode: screen;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
 }
 
 img,
@@ -103,10 +131,12 @@ h3 {
   line-height: 1.15;
   color: var(--heading);
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 p {
   margin: 0 0 1em;
+  text-wrap: pretty;
 }
 
 a {
@@ -188,6 +218,26 @@ button {
   -webkit-backdrop-filter: blur(14px);
 }
 
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold-strong) 18%,
+    transparent 46%,
+    transparent 54%,
+    var(--gold-strong) 82%,
+    transparent
+  );
+  opacity: 0.3;
+  pointer-events: none;
+}
+
 .header-inner {
   display: flex;
   align-items: center;
@@ -218,7 +268,15 @@ button {
   font-family: var(--font-serif);
   font-size: 1.35rem;
   color: var(--gold-strong);
-  background: var(--gold-wash);
+  background:
+    radial-gradient(circle at 50% 35%, var(--surface), transparent 70%),
+    var(--gold-wash);
+  transition: transform 0.35s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.brand:hover .brand-mark {
+  transform: rotate(-7deg) scale(1.04);
+  border-color: var(--gold-bright);
 }
 
 .brand-text {
@@ -259,6 +317,18 @@ button {
   transform: translateY(-1px);
 }
 
+.icon-button:active {
+  transform: translateY(0) scale(0.94);
+}
+
+.icon-button:active .icon {
+  transform: rotate(18deg);
+}
+
+.icon-button .icon {
+  transition: transform 0.3s ease;
+}
+
 .icon-button .icon {
   width: 20px;
   height: 20px;
@@ -290,12 +360,24 @@ button {
 }
 
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0 0 0.9rem;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--gold-strong);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 34px;
+  height: 1px;
+  flex: none;
+  background: var(--gold-strong);
+  opacity: 0.75;
 }
 
 .hero h1 {
@@ -391,6 +473,39 @@ button {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* ---------- Орнаментальный разделитель ---------- */
+.ornament-row {
+  display: flex;
+  justify-content: center;
+  padding: 0.25rem 0 clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--gold-strong);
+}
+
+.ornament {
+  width: min(100%, 300px);
+  height: auto;
+  overflow: visible;
+}
+
+.ornament-line,
+.ornament-star {
+  stroke: currentColor;
+  stroke-width: 1.1;
+  opacity: 0.5;
+}
+
+.ornament-star-inner {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.22;
+}
+
+.ornament-dot {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.65;
 }
 
 /* ---------- Панель поиска ---------- */
@@ -564,7 +679,11 @@ button {
   color: var(--ink);
   text-decoration: none;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
   overflow: hidden;
 }
 
@@ -578,10 +697,30 @@ button {
   transition: opacity 0.25s ease;
 }
 
+/* Тонкие «архивные» уголки внутри карточки. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  opacity: 0.3;
+  background:
+    linear-gradient(var(--gold-strong), var(--gold-strong)) left top / 15px 1px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) left top / 1px 15px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) right top / 15px 1px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) right top / 1px 15px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) left bottom / 15px 1px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) left bottom / 1px 15px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) right bottom / 15px 1px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) right bottom / 1px 15px no-repeat;
+  transition: opacity 0.25s ease;
+}
+
 .card:hover,
 .card:focus-visible {
   color: var(--ink);
   border-color: var(--gold-bright);
+  background-color: var(--surface-hover);
   box-shadow: var(--shadow-md);
   transform: translateY(-4px);
 }
@@ -589,6 +728,20 @@ button {
 .card:hover::before,
 .card:focus-visible::before {
   opacity: 1;
+}
+
+.card:hover::after,
+.card:focus-visible::after {
+  opacity: 0.75;
+}
+
+.card:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+.card.is-opening {
+  border-color: var(--gold-bright);
+  transform: translateY(-2px) scale(0.992);
 }
 
 .card-top {
@@ -604,6 +757,15 @@ button {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold-strong);
+}
+
+.card-date::before {
+  content: "◆";
+  display: inline-block;
+  margin-right: 0.45em;
+  font-size: 0.62em;
+  vertical-align: 0.14em;
+  opacity: 0.7;
 }
 
 .tag {
@@ -653,6 +815,35 @@ button {
 
 .card:hover .card-more::after {
   transform: translateX(4px);
+}
+
+/* «Чернильный» отклик при нажатии на карточку. */
+.ink-ripple {
+  position: absolute;
+  left: var(--ripple-x);
+  top: var(--ripple-y);
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 1px solid var(--gold-bright);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--gold-wash) 0%, transparent 72%);
+  opacity: 0.75;
+  pointer-events: none;
+  animation: ink-ripple 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes ink-ripple {
+  from {
+    transform: scale(0.25);
+    opacity: 0.6;
+  }
+
+  to {
+    transform: scale(30);
+    opacity: 0;
+  }
 }
 
 mark {
@@ -746,8 +937,37 @@ mark {
 
 /* ---------- Доклад ---------- */
 .report {
-  max-width: 880px;
+  max-width: 900px;
   padding: clamp(1.5rem, 3vw, 2.5rem) 0 clamp(3rem, 6vw, 4.5rem);
+}
+
+/* Доклад оформлен как архивный лист с тонкой рамкой. */
+.report > article {
+  position: relative;
+  padding: clamp(1.35rem, 3.4vw, 2.75rem);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background:
+    linear-gradient(135deg, var(--gold-wash), transparent 44%),
+    var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.report > article::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  pointer-events: none;
+  opacity: 0.32;
+  background:
+    linear-gradient(var(--gold-strong), var(--gold-strong)) left top / 20px 1px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) left top / 1px 20px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) right top / 20px 1px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) right top / 1px 20px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) left bottom / 20px 1px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) left bottom / 1px 20px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) right bottom / 20px 1px no-repeat,
+    linear-gradient(var(--gold-strong), var(--gold-strong)) right bottom / 1px 20px no-repeat;
 }
 
 .breadcrumbs {
@@ -769,9 +989,69 @@ mark {
 }
 
 .report-head {
+  position: relative;
   padding-bottom: 1.6rem;
   margin-bottom: 2rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.report-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold-strong), var(--gold-bright) 55%, transparent);
+  transform: scaleX(1);
+  transform-origin: left center;
+  opacity: 0.55;
+}
+
+.report.is-entering .report-head::after {
+  animation: rule-draw 0.8s 0.12s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+/* Круглая «печать» на листе доклада. */
+.report-seal {
+  position: absolute;
+  top: -0.15rem;
+  right: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.16rem;
+  width: 92px;
+  height: 92px;
+  border: 1px solid var(--gold-strong);
+  border-radius: 50%;
+  color: var(--gold-strong);
+  text-align: center;
+  opacity: 0.5;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+
+.report-seal::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed var(--gold-strong);
+  border-radius: 50%;
+  opacity: 0.65;
+}
+
+.seal-mono {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.seal-caption {
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
 
 .report-meta {
@@ -810,8 +1090,8 @@ mark {
 
 .report-content {
   max-width: 72ch;
-  font-size: 1.02rem;
-  line-height: 1.78;
+  font-size: 1.03rem;
+  line-height: 1.82;
 }
 
 .report-content > p,
@@ -825,12 +1105,17 @@ mark {
   color: var(--ink);
 }
 
+/* Буквица как в старопечатных книгах. */
 .report-content > p:first-of-type::first-letter {
   float: left;
-  margin: 0.12em 0.12em 0 0;
+  margin: 0.14em 0.2em 0 0;
+  padding: 0.05em 0.12em 0.03em;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--gold-wash);
   font-family: var(--font-serif);
-  font-size: 3.1em;
-  line-height: 0.82;
+  font-size: 3em;
+  line-height: 0.86;
   color: var(--gold-strong);
 }
 
@@ -844,10 +1129,15 @@ mark {
 .report-content h2::before {
   content: "";
   display: block;
-  width: 42px;
+  width: 58px;
   height: 2px;
   margin: 0 0 0.75em;
-  background: var(--gold-strong);
+  background: linear-gradient(
+    90deg,
+    var(--gold-strong) 0 46px,
+    transparent 46px 50px,
+    var(--gold-strong) 50px 58px
+  );
 }
 
 .report-content ul,
@@ -983,12 +1273,25 @@ mark {
 
 /* Навигация между докладами */
 .report-nav {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.9rem;
   margin-top: 2.5rem;
   padding-top: 1.6rem;
   border-top: 1px solid var(--line);
+}
+
+.report-nav::before {
+  content: "◆";
+  position: absolute;
+  top: -0.58em;
+  left: 50%;
+  padding: 0 0.55rem;
+  background: var(--surface);
+  color: var(--gold-strong);
+  font-size: 0.6rem;
+  transform: translateX(-50%);
 }
 
 .report-nav:empty {
@@ -1081,6 +1384,12 @@ mark {
   }
 }
 
+@media (max-width: 860px) {
+  .report-seal {
+    display: none;
+  }
+}
+
 @media (max-width: 600px) {
   .container {
     width: min(100% - 1.5rem, var(--maxw));
@@ -1145,6 +1454,19 @@ mark {
     align-items: flex-start;
   }
 
+  .report > article {
+    padding: 1.15rem;
+  }
+
+  .report > article::before {
+    inset: 8px;
+  }
+
+  .report-head {
+    padding-bottom: 1.3rem;
+    margin-bottom: 1.5rem;
+  }
+
   .report-content {
     font-size: 1rem;
   }
@@ -1160,6 +1482,129 @@ mark {
   .footer-inner {
     flex-direction: column;
   }
+}
+
+/* ---------- Анимации ---------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mark-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+@keyframes ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ornament-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.55);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ink-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > * {
+    animation: rise-in 0.7s cubic-bezier(0.22, 0.8, 0.25, 1) both;
+  }
+
+  .hero-copy > :nth-child(1) {
+    animation-delay: 0.04s;
+  }
+
+  .hero-copy > :nth-child(2) {
+    animation-delay: 0.11s;
+  }
+
+  .hero-copy > :nth-child(3) {
+    animation-delay: 0.18s;
+  }
+
+  .hero-copy > :nth-child(4) {
+    animation-delay: 0.25s;
+  }
+
+  .toolbar {
+    animation: rise-in 0.6s 0.28s cubic-bezier(0.22, 0.8, 0.25, 1) both;
+  }
+
+  .hero-mark {
+    animation:
+      mark-in 0.8s 0.2s cubic-bezier(0.22, 0.8, 0.25, 1) both,
+      mark-float 10s 1.4s ease-in-out infinite;
+  }
+
+  .hero-mark::after {
+    animation: ring-spin 90s linear infinite;
+  }
+
+  .ornament {
+    animation: ornament-in 0.8s 0.32s cubic-bezier(0.22, 0.8, 0.25, 1) both;
+  }
+}
+
+/* Раскрытие доклада «чернильной волной» из точки клика. */
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: ink-reveal 0.55s cubic-bezier(0.22, 0.8, 0.25, 1) both;
 }
 
 /* ---------- Печать ---------- */
@@ -1208,7 +1653,10 @@ mark {
   .report-nav,
   .site-footer,
   .skip-link,
-  .empty-state {
+  .empty-state,
+  .ornament-row,
+  .report-seal,
+  body::before {
     display: none !important;
   }
 
@@ -1217,6 +1665,20 @@ mark {
     width: 100%;
     max-width: none;
     padding: 0;
+  }
+
+  .report > article {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .report > article::before,
+  .report-head::after,
+  .report-nav::before {
+    display: none !important;
   }
 
   .report-head {
@@ -1278,7 +1740,8 @@ mark {
     break-inside: avoid;
   }
 
-  .card::before {
+  .card::before,
+  .card::after {
     display: none;
   }
 }
