@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Пять школьных докладов по истории России эпохи Петра I: Азовские походы, Великое посольство, Нарва, Лесная и Полтава. Причины, ход событий, личности и итоги.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23172a4a'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='40' fill='%23cfa75c'%3E%D0%9F%3C/text%3E%3C/svg%3E">
+  <title>История России: Эпоха Петра I — Доклады</title>
+
+  <!-- Тема применяется до отрисовки, чтобы не было мигания. -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('petr1-theme');
+        var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (error) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" aria-label="История России. Эпоха Петра I — на главную">
+        <span class="brand-mark" aria-hidden="true">П</span>
+        <span class="brand-text">
+          <strong>История России</strong>
+          <span>Эпоха Петра I · доклады</span>
+        </span>
+      </a>
+
+      <button class="icon-button" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.2 14.2A8.2 8.2 0 0 1 9.8 3.8a8.5 8.5 0 1 0 10.4 10.4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ==================== Главная ==================== -->
+    <section class="hero container" aria-labelledby="pageTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">Школьные доклады · история России</p>
+        <h1 id="pageTitle">Эпоха Петра I</h1>
+        <p class="hero-lead">
+          Пять докладов о том, как Россия пробивалась к морям, училась воевать по-новому
+          и превращалась в великую державу. Причины, ход событий, ключевые люди и итоги —
+          в удобном формате для урока и презентации.
+        </p>
+        <ul class="hero-stats">
+          <li><strong>5</strong><span>докладов</span></li>
+          <li><strong>1695–1709</strong><span>годы событий</span></li>
+          <li><strong>3</strong><span>темы</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-mark" aria-hidden="true">
+        <span class="hero-mark-year">1682–1725</span>
+        <span class="hero-mark-letter">I</span>
+        <span class="hero-mark-caption">Пётр Великий</span>
+      </div>
+    </section>
+
+    <section class="library container" id="libraryView" aria-labelledby="libraryTitle">
+      <h2 class="visually-hidden" id="libraryTitle">Список докладов</h2>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <label class="search-field" for="searchInput">
+            <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <path d="m15.6 15.6 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="visually-hidden">Поиск по докладам</span>
+            <input id="searchInput" type="search" placeholder="Поиск по названию или тексту…" autocomplete="off" spellcheck="false">
+          </label>
+          <button class="search-clear" id="searchClear" type="button" aria-label="Очистить поиск" title="Очистить поиск" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="filters" id="filters" role="group" aria-label="Фильтр по темам"></div>
+      </div>
+
+      <p class="results-count" id="resultsCount" aria-live="polite"></p>
+
+      <div class="cards" id="cards"></div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <span class="empty-mark" aria-hidden="true">?</span>
+        <h3>Ничего не найдено</h3>
+        <p>Попробуйте другой запрос или сбросьте фильтры — в базе пять докладов.</p>
+        <button class="button button-ghost" id="resetFilters" type="button">Сбросить поиск</button>
+      </div>
+    </section>
+
+    <!-- ==================== Просмотр доклада ==================== -->
+    <section class="report container" id="reportView" aria-labelledby="reportTitle" hidden>
+      <nav class="breadcrumbs" aria-label="Навигационная цепочка">
+        <a href="#" id="backLinkTop">← Все доклады</a>
+      </nav>
+
+      <article>
+        <header class="report-head">
+          <p class="report-meta">
+            <span class="tag" id="reportCategory"></span>
+            <span class="report-date" id="reportDate"></span>
+          </p>
+          <h1 id="reportTitle" tabindex="-1"></h1>
+          <p class="report-summary" id="reportSummary"></p>
+
+          <div class="report-actions">
+            <button class="button button-primary" id="printButton" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              </svg>
+              Версия для печати
+            </button>
+            <a class="button button-ghost" href="#" id="backLink">← Назад к списку</a>
+          </div>
+        </header>
+
+        <div class="report-content" id="reportContent"></div>
+      </article>
+
+      <nav class="report-nav" id="reportNav" aria-label="Другие доклады"></nav>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Учебный проект по истории России · Эпоха Петра I</p>
+      <p class="footer-note">Материалы можно использовать для докладов, сообщений и презентаций.</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
