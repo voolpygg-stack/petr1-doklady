@@ -43,6 +43,8 @@
   var searchIndex = new Map();
   var libraryScroll = 0;
   var firstRoute = true;
+  var lastOpenAt = 0;
+  var enterTimer = null;
 
   /* ---------- Вспомогательные функции ---------- */
 
@@ -127,6 +129,10 @@
     }
   }
 
+  function reducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   /* ---------- Карточки и список ---------- */
 
   function cardHtml(report) {
@@ -141,6 +147,100 @@
         '<span class="card-more">Читать доклад</span>' +
       '</a>'
     );
+  }
+
+  function addRipple(card, event) {
+    var rect = card.getBoundingClientRect();
+    var ripple = document.createElement('span');
+    ripple.className = 'ink-ripple';
+    ripple.style.setProperty('--ripple-x', (event.clientX - rect.left) + 'px');
+    ripple.style.setProperty('--ripple-y', (event.clientY - rect.top) + 'px');
+    card.appendChild(ripple);
+    window.setTimeout(function () {
+      ripple.remove();
+    }, 800);
+  }
+
+  function animateCards() {
+    if (reducedMotion() || !dom.cards.children.length) return;
+
+    Array.prototype.forEach.call(dom.cards.children, function (card, index) {
+      if (typeof card.animate !== 'function') return;
+      var animation = card.animate(
+        [
+          { opacity: 0, transform: 'translateY(16px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ],
+        {
+          duration: 420,
+          delay: Math.min(index * 45, 225),
+          easing: 'cubic-bezier(0.22, 0.8, 0.25, 1)',
+          fill: 'backwards'
+        }
+      );
+      animation.onfinish = function () {
+        animation.cancel();
+      };
+    });
+  }
+
+  function markReportEntering() {
+    dom.report.classList.remove('is-entering');
+    /* Перезапуск анимации золотой линии под заголовком. */
+    void dom.report.offsetWidth;
+    dom.report.classList.add('is-entering');
+    window.clearTimeout(enterTimer);
+    enterTimer = window.setTimeout(function () {
+      dom.report.classList.remove('is-entering');
+    }, 1100);
+  }
+
+  function openReport(id, card, event) {
+    var report = REPORTS.find(function (item) {
+      return item.id === id;
+    });
+    if (!report) return;
+
+    var now = Date.now();
+    if (now - lastOpenAt < 350) return;
+    lastOpenAt = now;
+
+    var reduce = reducedMotion();
+    var keyboard = !event || event.detail === 0;
+    var pointX = keyboard ? window.innerWidth / 2 : event.clientX;
+    var pointY = keyboard ? window.innerHeight / 2 : event.clientY;
+
+    function commit() {
+      if (document.startViewTransition && !reduce) {
+        root.style.setProperty('--vt-x', pointX + 'px');
+        root.style.setProperty('--vt-y', pointY + 'px');
+
+        var transition = document.startViewTransition(function () {
+          history.pushState(null, '', '#' + encodeURIComponent(id));
+          route();
+        });
+
+        if (transition && transition.finished) {
+          transition.finished.finally(function () {
+            root.style.removeProperty('--vt-x');
+            root.style.removeProperty('--vt-y');
+          });
+        }
+      } else {
+        location.hash = encodeURIComponent(id);
+      }
+    }
+
+    if (card && !keyboard && !reduce) {
+      addRipple(card, event);
+      card.classList.add('is-opening');
+      window.setTimeout(function () {
+        card.classList.remove('is-opening');
+      }, 600);
+      window.setTimeout(commit, 160);
+    } else {
+      commit();
+    }
   }
 
   function updateResults(count) {
@@ -172,6 +272,7 @@
     dom.empty.hidden = visible.length !== 0;
     dom.clear.hidden = !state.query;
     updateResults(visible.length);
+    animateCards();
   }
 
   /* ---------- Фильтры ---------- */
@@ -274,6 +375,7 @@
     }
 
     document.title = report.title + ' (' + report.date + ') — Эпоха Петра I';
+    markReportEntering();
   }
 
   function showLibrary() {
@@ -401,6 +503,35 @@
 
     dom.print.addEventListener('click', function () {
       window.print();
+    });
+
+    dom.cards.addEventListener('click', function (event) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      var card = event.target.closest ? event.target.closest('.card') : null;
+      if (!card) return;
+
+      var href = card.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;
+
+      var id = href.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch (error) {
+        return;
+      }
+
+      event.preventDefault();
+      openReport(id, card, event);
     });
 
     window.addEventListener('hashchange', route);
