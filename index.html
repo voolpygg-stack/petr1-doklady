@@ -76,6 +76,16 @@
     <section class="library container" id="libraryView" aria-labelledby="libraryTitle">
       <h2 class="visually-hidden" id="libraryTitle">Список докладов</h2>
 
+      <div class="ornament-row" aria-hidden="true">
+        <svg class="ornament" viewBox="0 0 300 32" fill="none" stroke="currentColor" stroke-linecap="round">
+          <path class="ornament-line" d="M0 16h116M184 16h116"/>
+          <circle class="ornament-dot" cx="127" cy="16" r="2"/>
+          <circle class="ornament-dot" cx="173" cy="16" r="2"/>
+          <path class="ornament-star" d="M150 3l5 8.8 9 4.2-9 4.2-5 8.8-5-8.8-9-4.2 9-4.2z"/>
+          <path class="ornament-star-inner" d="M150 9l2.6 5.4 4.8 1.6-4.8 1.6-2.6 5.4-2.6-5.4-4.8-1.6 4.8-1.6z"/>
+        </svg>
+      </div>
+
       <div class="toolbar">
         <div class="search-wrap">
           <label class="search-field" for="searchInput">
@@ -116,6 +126,11 @@
 
       <article>
         <header class="report-head">
+          <div class="report-seal" aria-hidden="true">
+            <span class="seal-mono">П·I</span>
+            <span class="seal-caption">доклад</span>
+          </div>
+
           <p class="report-meta">
             <span class="tag" id="reportCategory"></span>
             <span class="report-date" id="reportDate"></span>
